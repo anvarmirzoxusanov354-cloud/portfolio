@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Minimalist Landing Page</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            accent: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg-primary: #fafafa;
+      --bg-surface: #ffffff;
+      --text-primary: #111827;
+      --text-secondary: #6b7280;
+      --border-subtle: #e5e7eb;
+    }
+
+    html.dark {
+      --bg-primary: #0b0f17;
+      --bg-surface: #111827;
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    /* Scroll progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      z-index: 100;
+      transition: width 0.1s linear;
+    }
+
+    /* Reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero entrance */
+    @keyframes heroFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-anim-1 { animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+    .hero-anim-2 { animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+    .hero-anim-3 { animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+    .hero-anim-4 { animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both; }
+
+    /* Subtle floating animation for profile frame */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .profile-float {
+      animation: gentleFloat 6s ease-in-out infinite;
+    }
+
+    /* Project card hover */
+    .project-card {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.35s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .project-card:hover .project-thumb {
+      transform: scale(1.04);
+    }
+
+    .project-thumb {
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Active nav link underline */
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0%;
+      height: 1.5px;
+      background-color: #2563eb;
+      transition: width 0.25s ease;
+    }
+    html.dark .nav-link::after {
+      background-color: #60a5fa;
+    }
+    .nav-link.active::after,
+    .nav-link:hover::after {
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress"></div>
+
+  <!-- Navbar -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 border-b border-transparent">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#home" class="text-lg font-semibold tracking-tight flex items-center gap-2 group">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 transition-transform duration-300 group-hover:scale-125"></span>
+        <span>Portfolio<span class="text-blue-600 dark:text-blue-400">.</span></span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-gray-300">
+        <a href="#home" class="nav-link active hover:text-gray-900 dark:hover:text-white transition-colors" data-section="home">Home</a>
+        <a href="#about" class="nav-link hover:text-gray-900 dark:hover:text-white transition-colors" data-section="about">About Me</a>
+        <a href="#projects" class="nav-link hover:text-gray-900 dark:hover:text-white transition-colors" data-section="projects">Projects</a>
+        <a href="#contact" class="nav-link hover:text-gray-900 dark:hover:text-white transition-colors" data-section="contact">Contact Me</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2.5">
+        <button id="theme-toggle" type="button" aria-label="Mavzuni almashtirish"
+          class="p-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+        <button id="mobile-menu-btn" type="button" aria-label="Menyuni ochish"
+          class="md:hidden p-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 text-gray-700 dark:text-gray-300">
+          <i data-lucide="menu" class="w-4 h-4" id="menu-icon-open"></i>
+          <i data-lucide="x" class="w-4 h-4 hidden" id="menu-icon-close"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-gray-950/95 backdrop-blur-md">
+      <div class="px-5 py-4 flex flex-col gap-3 text-sm font-medium">
+        <a href="#home" class="mobile-nav-link py-2 text-gray-800 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400">Home</a>
+        <a href="#about" class="mobile-nav-link py-2 text-gray-800 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400">About Me</a>
+        <a href="#projects" class="mobile-nav-link py-2 text-gray-800 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400">Projects</a>
+        <a href="#contact" class="mobile-nav-link py-2 text-gray-800 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400">Contact Me</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HOME / HERO SECTION -->
+    <section id="home" class="relative min-h-screen flex items-center pt-24 pb-16 px-5 sm:px-8 overflow-hidden">
+      <!-- Subtle Minimalist Background Glow -->
+      <div class="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[620px] h-[340px] rounded-full bg-blue-500/10 dark:bg-blue-500/10 blur-3xl"></div>
+
+      <div class="max-w-4xl mx-auto w-full text-center relative z-10">
+        <!-- Profile Photo at the Top -->
+        <div class="hero-anim-1 inline-block mb-8">
+          <div class="relative inline-block profile-float group">
+            <!-- Decorative tilted backdrop frame -->
+            <div class="absolute -inset-2 rounded-[2.25rem] bg-gradient-to-tr from-blue-600/25 via-sky-400/20 to-indigo-500/25 dark:from-blue-500/25 dark:to-indigo-400/20 blur-sm rotate-3 group-hover:rotate-6 transition-transform duration-500"></div>
+            <div class="absolute inset-0 rounded-[2rem] border border-blue-500/25 dark:border-blue-400/25 -rotate-3 group-hover:-rotate-6 transition-transform duration-500"></div>
+
+            <!-- Main larger portrait frame -->
+            <div class="relative w-48 h-56 sm:w-56 sm:h-64 rounded-[2rem] overflow-hidden border-[3px] border-white dark:border-gray-800 shadow-2xl shadow-blue-950/15 dark:shadow-black/60 mx-auto bg-gray-100 dark:bg-gray-800">
+              <img
+                src="./images/profile_photo.png"
+                alt="Profil rasmi"
+                class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
+            </div>
+
+            <!-- Status Pill -->
+            <span class="absolute -bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/95 dark:bg-gray-900/95 backdrop-blur-md text-gray-800 dark:text-gray-200 border border-gray-200/90 dark:border-gray-700 shadow-lg">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Ochiq
+            </span>
+          </div>
+        </div>
+
+        <!-- Intro Badge -->
+        <div class="hero-anim-2 mb-4">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide uppercase bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900/60">
+            Web Developer &amp; UI/UX Designer
+          </span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="hero-anim-2 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-gray-900 dark:text-white leading-[1.12] mb-5">
+          Minimalistik dizayn va <br class="hidden sm:inline" />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-sky-500 dark:from-blue-400 dark:to-sky-300">
+            zamonaviy web yechimlar
+          </span>
+        </h1>
+
+        <!-- Short Bio -->
+        <p class="hero-anim-3 text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed mb-8">
+          Salom! Men zamonaviy, tezkor va foydalanuvchi uchun qulay web ilovalar hamda interfeyslar yaratishga ixtisoslashgan dasturchiman. Har bir detalda aniqlik va soddalikka intilaman.
+        </p>
+
+        <!-- CTAs -->
+        <div class="hero-anim-4 flex flex-wrap items-center justify-center gap-3.5">
+          <a href="#projects" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-blue-600 dark:hover:bg-blue-400 dark:hover:text-gray-950 transition-all duration-200 shadow-sm hover:shadow-md">
+            <span>Loyihalarni ko'rish</span>
+            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+          </a>
+          <a href="#contact" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-medium bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-800 hover:border-gray-400 dark:hover:border-gray-600 transition-all duration-200">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            <span>Bog'lanish</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT ME SECTION -->
+    <section id="about" class="py-24 px-5 sm:px-8 border-t border-gray-200/70 dark:border-gray-800/70">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-12">
+          <p class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2">01 / About Me</p>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">Men haqimda</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <!-- Left: Bio & Metrics -->
+          <div class="lg:col-span-7 reveal space-y-5">
+            <p class="text-base sm:text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
+              Men toza kod, minimalistik estetika va ravon animatsiyalarni birlashtirgan holda raqamli mahsulotlar yarataman. Asosiy maqsadim — murakkab g'oyalarni oddiy, tushunarli va ishonchli web sahifalarga aylantirish.
+            </p>
+            <p class="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+              Frontend arxitekturasi, moslashuvchan (responsive) dizayn va foydalanuvchi tajribasini (UX) mukammallashtirish ustida doimiy ishlayman. Quyida mening asosiy ko'nikmalarim va ishlatadigan texnologiyalarim bilan tanishishingiz mumkin.
+            </p>
+
+            <!-- Compact Stats -->
+            <div class="grid grid-cols-3 gap-4 pt-4">
+              <div class="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800">
+                <div class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">6+</div>
+                <div class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">Tugallangan loyiha</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800">
+                <div class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">100%</div>
+                <div class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">Responsive dizayn</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800">
+                <div class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">24/7</div>
+                <div class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">Aloqa va qo'llab-quvvatlash</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Skills -->
+          <div class="lg:col-span-5 reveal space-y-4">
+            <div class="p-6 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <i data-lucide="code-2" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                Asosiy Texnologiyalar
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">HTML5 &amp; CSS3</span>
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">JavaScript (ES6+)</span>
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">Tailwind CSS</span>
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">React / Next.js</span>
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">TypeScript</span>
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">Git &amp; GitHub</span>
+              </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                Dizayn va Vositalar
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">UI/UX Design</span>
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">Figma</span>
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">CSS Grid &amp; Flexbox</span>
+                <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">Micro-animations</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROJECTS SECTION (6 Cards: 3x2 Grid) -->
+    <section id="projects" class="py-24 px-5 sm:px-8 border-t border-gray-200/70 dark:border-gray-800/70">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2">02 / Projects</p>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">Loyihalarim</h2>
+            <!-- <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+              Har bir kartochkaga o'z loyihangiz rasmi va havolasini (link) joylashtirishingiz mumkin.
+            </p> -->
+          </div>
+          <button id="open-edit-projects-btn" type="button"
+            class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 hover:border-blue-500 dark:hover:border-blue-400 transition-colors">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>Loyihalarni tahrirlash</span>
+          </button>
+        </div>
+
+        <!-- 3x2 CSS Grid: 3 cards on top, 3 cards on bottom -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Cards rendered dynamically from PROJECTS array -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CONTACT ME SECTION -->
+    <section id="contact" class="py-24 px-5 sm:px-8 border-t border-gray-200/70 dark:border-gray-800/70">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-12">
+          <p class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2">03 / Contact Me</p>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">Bog'lanish</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <!-- Contact Info -->
+          <div class="lg:col-span-5 reveal space-y-6">
+            <p class="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+              Yangi loyiha, hamkorlik yoki savollaringiz bo'lsa, bemalol murojaat qiling. Eng qisqa vaqt ichida javob beraman.
+            </p>
+
+            <div class="space-y-3">
+              <!-- Email Copy Card -->
+              <div class="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="mail" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs text-gray-500 dark:text-gray-400">Email</div>
+                    <div id="contact-email-text" class="text-sm font-medium text-gray-900 dark:text-white truncate">hello@example.com</div>
+                  </div>
+                </div>
+                <button id="copy-email-btn" type="button"
+                  class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors shrink-0">
+                  Nusxalash
+                </button>
+              </div>
+
+              <!-- Location Card -->
+              <div class="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="map-pin" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400">Joylashuv</div>
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">Namangan, O'zbekiston</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Social Links -->
+            <div class="flex items-center gap-3 pt-2">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+                class="w-10 h-10 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center justify-center text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500 transition-colors">
+                <i data-lucide="github" class="w-4 h-4"></i>
+              </a>
+              <a href="https://t.me" target="_blank" rel="noopener noreferrer" aria-label="Telegram"
+                class="w-10 h-10 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center justify-center text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500 transition-colors">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+                class="w-10 h-10 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center justify-center text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500 transition-colors">
+                <i data-lucide="linkedin" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="lg:col-span-7 reveal">
+            <form id="contact-form" class="p-6 sm:p-8 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="name-input" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">Ismingiz</label>
+                  <input id="name-input" type="text" required placeholder="Ismingizni kiriting"
+                    class="w-full px-4 py-2.5 rounded-xl text-sm bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white focus:outline-none focus:border-blue-600 dark:focus:border-blue-400 transition-colors" />
+                </div>
+                <div>
+                  <label for="email-input" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">Email manzilingiz</label>
+                  <input id="email-input" type="email" required placeholder="name@example.com"
+                    class="w-full px-4 py-2.5 rounded-xl text-sm bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white focus:outline-none focus:border-blue-600 dark:focus:border-blue-400 transition-colors" />
+                </div>
+              </div>
+              <div>
+                <label for="message-input" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">Xabaringiz</label>
+                <textarea id="message-input" rows="4" required placeholder="Loyiha yoki taklifingiz haqida qisqacha yozing..."
+                  class="w-full px-4 py-2.5 rounded-xl text-sm bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white focus:outline-none focus:border-blue-600 dark:focus:border-blue-400 transition-colors resize-none"></textarea>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <span id="form-status" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium hidden">
+                  Xabaringiz muvaffaqiyatli yuborildi!
+                </span>
+                <button type="submit"
+                  class="ml-auto inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors shadow-sm">
+                  <span>Yuborish</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-gray-200/70 dark:border-gray-800/70 py-8 px-5 sm:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
+      <p>&copy; <span id="current-year"></span> Portfolio. Barcha huquqlar himoyalangan.</p>
+      <a href="#home" class="inline-flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors">
+        <span>Yuqoriga qaytish</span>
+        <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Edit Projects Modal -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-2xl p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-800 mb-5">
+        <div>
+          <h3 class="text-base font-semibold text-gray-900 dark:text-white">Loyihalarni tahrirlash</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Har bir kartochka uchun nom, rasm URL (yoki fayl) va havolani kiriting.</p>
+        </div>
+        <button id="close-modal-btn" type="button" class="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-project-list" class="space-y-4"></div>
+      <div class="flex items-center justify-end gap-3 pt-5 mt-5 border-t border-gray-200 dark:border-gray-800">
+        <button id="reset-projects-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">
+          Standartga qaytarish
+        </button>
+        <button id="save-projects-btn" type="button" class="px-5 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white">
+          Saqlash
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-medium shadow-lg"></div>
+
+  <script>
+    const DEFAULT_PROJECTS = [
+      {
+        id: 1,
+        title: "E-Commerce Web Platform",
+        description: "Zamonaviy onlayn do'kon interfeysi, savatcha tizimi va tezkor qidiruv funksiyasi.",
+        tags: ["React", "Tailwind CSS"],
+        image: "",
+        link: "https://example.com/project-1",
+        accent: "#2563eb"
+      },
+      {
+        id: 2,
+        title: "Task & Workflow Tracker",
+        description: "Jamoaviy vazifalarni boshqarish va kunlik rejalarni kuzatish uchun minimalistik ilova.",
+        tags: ["TypeScript", "UI/UX"],
+        image: "",
+        link: "https://example.com/project-2",
+        accent: "#0ea5e9"
+      },
+      {
+        id: 3,
+        title: "FinTech Analytics Dashboard",
+        description: "Moliyaviy ko'rsatkichlar, daromad va xarajatlarni real vaqtda tahlil qiluvchi panel.",
+        tags: ["JavaScript", "Charts"],
+        image: "",
+        link: "https://example.com/project-3",
+        accent: "#6366f1"
+      },
+      {
+        id: 4,
+        title: "Minimalist Brand Landing",
+        description: "Startap va agentliklar uchun yuqori konversiyali, animatsiyali tanishtiruv sahifasi.",
+        tags: ["HTML5", "CSS Grid"],
+        image: "",
+        link: "https://example.com/project-4",
+        accent: "#10b981"
+      },
+      {
+        id: 5,
+        title: "AI Content Assistant UI",
+        description: "Sun'iy intellekt bilan matn yaratish va tahrirlash uchun qulay chat hamda hujjat muharriri.",
+        tags: ["Next.js", "API"],
+        image: "",
+        link: "https://example.com/project-5",
+        accent: "#8b5cf6"
+      },
+      {
+        id: 6,
+        title: "Travel & Booking Portal",
+        description: "Sayohat yo'nalishlarini tanlash, mehmonxona band qilish va marshrut tuzish platformasi.",
+        tags: ["Tailwind", "Responsive"],
+        image: "",
+        link: "https://example.com/project-6",
+        accent: "#f59e0b"
+      }
+    ];
+
+    let projects = loadProjects();
+
+    function loadProjects() {
+      try {
+        const saved = localStorage.getItem('portfolio_projects_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 6) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+    }
+
+    function saveProjectsToStorage() {
+      try {
+        localStorage.setItem('portfolio_projects_v1', JSON.stringify(projects));
+      } catch (e) {}
+    }
+
+    function createPlaceholderSVG(index, accent) {
+      return `
+        <svg viewBox="0 0 400 250" class="w-full h-full object-cover project-thumb" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="grad-${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0.03" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="250" fill="url(#grad-${index})" />
+          <rect x="44" y="38" width="312" height="174" rx="14" fill="currentColor" class="text-white dark:text-gray-950" fill-opacity="0.88" />
+          <circle cx="66" cy="58" r="4" fill="${accent}" fill-opacity="0.7" />
+          <circle cx="80" cy="58" r="4" fill="${accent}" fill-opacity="0.4" />
+          <circle cx="94" cy="58" r="4" fill="${accent}" fill-opacity="0.2" />
+          <rect x="64" y="82" width="140" height="14" rx="4" fill="${accent}" fill-opacity="0.28" />
+          <rect x="64" y="108" width="272" height="8" rx="4" fill="currentColor" class="text-gray-300 dark:text-gray-700" />
+          <rect x="64" y="124" width="210" height="8" rx="4" fill="currentColor" class="text-gray-200 dark:text-gray-800" />
+          <rect x="64" y="154" width="84" height="30" rx="8" fill="${accent}" fill-opacity="0.85" />
+          <rect x="160" y="154" width="84" height="30" rx="8" fill="currentColor" class="text-gray-100 dark:text-gray-800" />
+        </svg>
+      `;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projects-grid');
+      grid.innerHTML = projects.map((proj, idx) => {
+        const hasImage = proj.image && proj.image.trim() !== '';
+        const mediaHtml = hasImage
+          ? `<img src="${escapeHTML(proj.image)}" alt="${escapeHTML(proj.title)}" class="w-full h-full object-cover project-thumb" />`
+          : createPlaceholderSVG(proj.id, proj.accent || '#2563eb');
+
+        const tagsHtml = (proj.tags || []).map(tag =>
+          `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">${escapeHTML(tag)}</span>`
+        ).join('');
+
+        return `
+          <article class="project-card reveal visible rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-blue-950/5 dark:hover:shadow-black/40" style="transition-delay: ${idx * 60}ms">
+            <div>
+              <div class="relative aspect-[16/10] bg-gray-50 dark:bg-gray-950 overflow-hidden border-b border-gray-100 dark:border-gray-800/80">
+                ${mediaHtml}
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/90 dark:bg-gray-900/90 text-gray-800 dark:text-gray-200 backdrop-blur-sm border border-gray-200/60 dark:border-gray-700/60">
+                  0${idx + 1}
+                </span>
+              </div>
+              <div class="p-5">
+                <div class="flex flex-wrap gap-1.5 mb-3">${tagsHtml}</div>
+                <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-1.5">${escapeHTML(proj.title)}</h3>
+                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed line-clamp-2">${escapeHTML(proj.description)}</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-gray-100 dark:border-gray-800/60 mt-auto">
+              <a href="${escapeHTML(proj.link || '#projects')}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                <span>Loyihani ko'rish</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </a>
+              <button type="button" data-edit-index="${idx}"
+                class="edit-single-btn text-[11px] text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
+                Tahrirlash
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+
+      document.querySelectorAll('.edit-single-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openEditModal(parseInt(btn.dataset.editIndex, 10));
+        });
+      });
+    }
+
+    const editModal = document.getElementById('edit-modal');
+    const modalList = document.getElementById('modal-project-list');
+
+    function openEditModal(focusIdx = null) {
+      modalList.innerHTML = projects.map((proj, idx) => `
+        <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 space-y-3" id="modal-proj-${idx}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">Loyiha #${idx + 1}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">Nomi</label>
+              <input type="text" data-field="title" data-idx="${idx}" value="${escapeHTML(proj.title)}"
+                class="modal-input w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">Havola (Link URL)</label>
+              <input type="url" data-field="link" data-idx="${idx}" value="${escapeHTML(proj.link)}" placeholder="https://..."
+                class="modal-input w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">Rasm URL (yoki bo'sh qoldiring)</label>
+              <input type="text" data-field="image" data-idx="${idx}" value="${escapeHTML(proj.image)}" placeholder="https://.../rasm.jpg"
+                class="modal-input w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">Yoki kompyuterdan rasm yuklash</label>
+              <input type="file" accept="image/*" data-upload-idx="${idx}"
+                class="modal-file-input w-full text-[11px] text-gray-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700 dark:file:bg-blue-950 dark:file:text-blue-300" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-500 mb-1">Qisqacha tavsif</label>
+            <input type="text" data-field="description" data-idx="${idx}" value="${escapeHTML(proj.description)}"
+              class="modal-input w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white" />
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.modal-file-input').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const idx = parseInt(input.dataset.uploadIdx, 10);
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const urlInput = modalList.querySelector(`input[data-field="image"][data-idx="${idx}"]`);
+            if (urlInput) urlInput.value = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      editModal.classList.remove('hidden');
+      editModal.classList.add('flex');
+
+      if (focusIdx !== null) {
+        const el = document.getElementById(`modal-proj-${focusIdx}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+      editModal.classList.remove('flex');
+    }
+
+    document.getElementById('open-edit-projects-btn').addEventListener('click', () => openEditModal());
+    document.getElementById('close-modal-btn').addEventListener('click', closeEditModal);
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) closeEditModal();
+    });
+
+    document.getElementById('save-projects-btn').addEventListener('click', () => {
+      document.querySelectorAll('.modal-input').forEach(input => {
+        const idx = parseInt(input.dataset.idx, 10);
+        const field = input.dataset.field;
+        projects[idx][field] = input.value.trim();
+      });
+      saveProjectsToStorage();
+      renderProjects();
+      closeEditModal();
+      showToast('Loyihalar saqlandi!');
+    });
+
+    document.getElementById('reset-projects-btn').addEventListener('click', () => {
+      projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+      saveProjectsToStorage();
+      renderProjects();
+      closeEditModal();
+      showToast('Standart holatga qaytarildi');
+    });
+
+    const htmlEl = document.documentElement;
+    try {
+      const savedTheme = localStorage.getItem('portfolio_theme');
+      if (savedTheme === 'dark') htmlEl.classList.add('dark');
+    } catch (e) {}
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      try {
+        localStorage.setItem('portfolio_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+      } catch (e) {}
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    function toggleMobileMenu(forceClose = false) {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      if (forceClose || !isHidden) {
+        mobileMenu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      } else {
+        mobileMenu.classList.remove('hidden');
+        iconOpen.classList.add('hidden');
+        iconClose.classList.remove('hidden');
+      }
+    }
+
+    mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => toggleMobileMenu(true));
+    });
+
+    const navbar = document.getElementById('navbar');
+    const progressBar = document.getElementById('scroll-progress');
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${progress}%`;
+
+      if (scrollTop > 20) {
+        navbar.classList.add('bg-white/80', 'dark:bg-gray-950/80', 'backdrop-blur-md', 'border-gray-200/70', 'dark:border-gray-800/70');
+        navbar.classList.remove('border-transparent');
+      } else {
+        navbar.classList.remove('bg-white/80', 'dark:bg-gray-950/80', 'backdrop-blur-md', 'border-gray-200/70', 'dark:border-gray-800/70');
+        navbar.classList.add('border-transparent');
+      }
+
+      let currentId = 'home';
+      sections.forEach(sec => {
+        const top = sec.offsetTop - 120;
+        if (scrollTop >= top) currentId = sec.getAttribute('id');
+      });
+
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.dataset.section === currentId);
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    document.getElementById('copy-email-btn').addEventListener('click', () => {
+      const email = document.getElementById('contact-email-text').textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => showToast('Email nusxalandi!')).catch(() => fallbackCopy(email));
+      } else {
+        fallbackCopy(email);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Email nusxalandi!');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const status = document.getElementById('form-status');
+      status.classList.remove('hidden');
+      e.target.reset();
+      showToast('Xabaringiz yuborildi!');
+      setTimeout(() => status.classList.add('hidden'), 4000);
+    });
+
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+    renderProjects();
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
